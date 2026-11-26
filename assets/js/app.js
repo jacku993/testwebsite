@@ -17,10 +17,13 @@
   Site.sitePalette = siteConfig.palette || {};
   Site.applyTheme();
   Site.applyBackgroundImage(siteConfig.backgroundImage);
+  Site.applyHomeSectionBackgrounds(siteConfig.homeSectionBackgrounds);
+  Site.applyAboutAlignment(siteConfig.homeAboutAlignment);
   Site.applyFavicon(siteConfig.favicon);
   Site.applyFontSize();
   Site.applySocialLinks(siteConfig.socialLinks);
   await Site.loadI18n();
+  Site.applyBrand(siteConfig);
 
   if (typeof Site.renderHomeHero === "function") {
     await Site.renderHomeHero();
@@ -40,7 +43,8 @@
 
     document.querySelectorAll('[data-feature]').forEach(section => {
       const featureName = section.dataset.feature;
-      if (features[featureName] === false) {
+      if (features[featureName] === false
+          || (featureName === 'languageSwitcher' && Site.supportedLanguages.length <= 1)) {
         section.setAttribute('hidden', '');
       }
     });
@@ -126,4 +130,21 @@
   await Site.renderProjectsLists();
   await Site.renderProjectDetail();
   Site.applyContentVisibility();
+  Site.applyHomeControlVisibility();
+  if (document.body.dataset.page === 'home') {
+    const indicators = document.querySelector('.project-carousel-indicators');
+    if (indicators && !indicators.querySelector('button:not([hidden])')) {
+      indicators.hidden = true;
+    }
+    document.querySelectorAll('#settings-panel [data-feature]').forEach(section => {
+      if (!section.querySelector('button:not([hidden])')) section.hidden = true;
+    });
+    if (!document.querySelector('#settings-panel [data-feature]:not([hidden])')) {
+      settingsToggle?.setAttribute('hidden', '');
+      settingsPanel?.setAttribute('hidden', '');
+    }
+    if (settingsToggle?.hasAttribute('hidden')) {
+      document.querySelectorAll('.mobile-settings-note').forEach(note => { note.hidden = true; });
+    }
+  }
 })();

@@ -1,16 +1,24 @@
 Site.i18n = { dict: {} };
 Site.supportedLanguages = [];
-Site.defaultLang = function() {
-  const configured = Site.siteConfig?.languages;
-  return configured?.find(item => item.code === Site.siteConfig.defaultLanguage)?.code
-    || configured?.[0]?.code
-    || "pl";
-};
-Site.supportedLanguagesForPage = async function() {
+Site.enabledLanguages = function() {
   const languages = Site.siteConfig?.languages || [
     { code: "pl", name: "Polski" },
     { code: "en", name: "English" }
   ];
+  const disabled = Site.siteConfig?.disabledLanguages;
+  return languages.filter(language =>
+    language.code === "pl" || !Array.isArray(disabled) || !disabled.includes(language.code)
+  );
+};
+Site.defaultLang = function() {
+  const enabled = Site.enabledLanguages();
+  return enabled.find(item => item.code === Site.siteConfig?.defaultLanguage)?.code
+    || enabled.find(item => item.code === "pl")?.code
+    || enabled[0]?.code
+    || "pl";
+};
+Site.supportedLanguagesForPage = async function() {
+  const languages = Site.enabledLanguages();
   const codes = languages.map(language => language.code);
   const page = document.body.dataset.page || "home";
   let supported = Site.siteConfig?.pageLanguages?.[page];
@@ -54,7 +62,7 @@ Site.loadI18n = async function() {
 
   try { Site.i18n.dict = await Site.getJSON(`data/i18n/${lang}.json`); }
   catch (error) { console.warn(error); Site.i18n.dict = {}; }
-  const fallbackLanguage = Site.defaultLang();
+  const fallbackLanguage = "pl";
   try {
     Site.i18n.fallback = fallbackLanguage === lang
       ? Site.i18n.dict
@@ -69,6 +77,7 @@ Site.loadI18n = async function() {
       button.className = "tool-button";
       button.type = "button";
       button.dataset.lang = language.code;
+      button.dataset.homeControl = `settings.language.${language.code}`;
       button.textContent = language.code.toUpperCase();
       button.setAttribute("aria-label", language.name);
       button.title = language.name;
@@ -79,7 +88,8 @@ Site.loadI18n = async function() {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     el.hidden = !Site.isTextVisible(key);
-    const translation = Site.i18n.dict[key] || Site.i18n.fallback[key];
+    const translation = Site.i18n.dict?.[key] || Site.i18n.fallback?.[key]
+      || Site.defaultTranslations?.[key];
     if (translation) el.textContent = translation;
   });
 };

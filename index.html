@@ -16,18 +16,18 @@
   <link rel="stylesheet" href="assets/css/accessibility.css">
 </head>
 <body data-page="home">
-  <a class="skip-link" href="#main">Przejdź do treści</a>
+  <a class="skip-link" href="#main" data-home-control="header.skip">Przejdź do treści</a>
   <header class="site-header" data-site-section="site.header">
     <div class="container header-inner">
-      <a class="brand" href="index.html" data-i18n="brand.name">Firma Budowlana</a>
+      <a class="brand" href="index.html" data-home-control="header.brand"><img class="brand-logo" alt="" hidden><span data-i18n="brand.name">Firma Budowlana</span></a>
       <nav class="site-nav desktop-nav" aria-label="Główna nawigacja">
-        <a href="index.html" data-i18n="nav.home">Strona główna</a>
-        <a href="realizacje.html" data-i18n="nav.projects">Portfolio</a>
-        <a href="uslugi.html" data-i18n="nav.services">Usługi</a>
-        <a href="kontakt.html" data-i18n="nav.contact">Kontakt</a>
+        <a href="index.html" data-home-control="header.home" data-i18n="nav.home">Strona główna</a>
+        <a href="realizacje.html" data-home-control="header.projects" data-i18n="nav.projects">Portfolio</a>
+        <a href="uslugi.html" data-home-control="header.services" data-i18n="nav.services">Usługi</a>
+        <a href="kontakt.html" data-home-control="header.contact" data-i18n="nav.contact">Kontakt</a>
       </nav>
-      <button class="settings-toggle" type="button" aria-label="Ustawienia strony" aria-expanded="false" aria-controls="settings-panel">⚙</button>
-      <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">☰</button>
+      <button class="settings-toggle" type="button" data-home-control="header.settings" aria-label="Ustawienia strony" aria-expanded="false" aria-controls="settings-panel">⚙</button>
+      <button class="nav-toggle" type="button" data-home-control="header.mobileMenu" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">☰</button>
     </div>
     <div class="settings-panel" id="settings-panel" hidden>
       <div class="settings-panel-inner" data-settings-root>
@@ -39,27 +39,27 @@
         <section class="settings-section" data-feature="themeSwitcher">
           <h3 data-i18n="settings.theme">Motyw</h3>
           <div class="settings-actions">
-            <button class="tool-button" type="button" data-theme-value="light" data-i18n="settings.themeLight">Jasny</button>
-            <button class="tool-button" type="button" data-theme-value="dark" data-i18n="settings.themeDark">Ciemny</button>
-            <button class="tool-button" type="button" data-theme-value="auto" data-i18n="settings.themeAuto">Auto</button>
+            <button class="tool-button" type="button" data-home-control="settings.theme.light" data-theme-value="light" data-i18n="settings.themeLight">Jasny</button>
+            <button class="tool-button" type="button" data-home-control="settings.theme.dark" data-theme-value="dark" data-i18n="settings.themeDark">Ciemny</button>
+            <button class="tool-button" type="button" data-home-control="settings.theme.auto" data-theme-value="auto" data-i18n="settings.themeAuto">Auto</button>
           </div>
         </section>
         <section class="settings-section" data-feature="fontSizeSwitcher">
           <h3 data-i18n="settings.fontSize">Rozmiar tekstu</h3>
           <div class="settings-actions">
-            <button class="tool-button" type="button" data-font-size-value="small">A-</button>
-            <button class="tool-button" type="button" data-font-size-value="normal">A</button>
-            <button class="tool-button" type="button" data-font-size-value="large">A+</button>
+            <button class="tool-button" type="button" data-home-control="settings.font.small" data-font-size-value="small">A-</button>
+            <button class="tool-button" type="button" data-home-control="settings.font.normal" data-font-size-value="normal">A</button>
+            <button class="tool-button" type="button" data-home-control="settings.font.large" data-font-size-value="large">A+</button>
           </div>
         </section>
       </div>
     </div>
     <div class="mobile-menu" id="mobile-menu" hidden>
       <nav class="mobile-nav" aria-label="Menu mobilne">
-        <a href="index.html" data-i18n="nav.home">Strona główna</a>
-        <a href="realizacje.html" data-i18n="nav.projects">Portfolio</a>
-        <a href="uslugi.html" data-i18n="nav.services">Usługi</a>
-        <a href="kontakt.html" data-i18n="nav.contact">Kontakt</a>
+        <a href="index.html" data-home-control="mobile.home" data-i18n="nav.home">Strona główna</a>
+        <a href="realizacje.html" data-home-control="mobile.projects" data-i18n="nav.projects">Portfolio</a>
+        <a href="uslugi.html" data-home-control="mobile.services" data-i18n="nav.services">Usługi</a>
+        <a href="kontakt.html" data-home-control="mobile.contact" data-i18n="nav.contact">Kontakt</a>
       </nav>
       <div class="mobile-settings-note" data-i18n="settings.mobileHint">Ustawienia dostępne są pod ikoną koła zębatego.</div>
     </div>
@@ -72,8 +72,8 @@
           <h1 data-i18n="home.title">Wybrane projekty i zakres prac wykonanych przez nasz zespół</h1>
           <p class="lead" data-i18n="home.lead">Prezentujemy portfolio projektów budowlanych w neutralny sposób, z jasno opisanym zakresem prac.</p>
           <div class="hero-actions">
-            <a class="button primary" href="realizacje.html" data-i18n="button.viewProjects">Zobacz portfolio</a>
-            <a class="button secondary" href="kontakt.html" data-i18n="button.contact">Kontakt</a>
+            <a class="button primary" href="realizacje.html" data-home-control="hero.portfolio" data-i18n="button.viewProjects">Zobacz portfolio</a>
+            <a class="button secondary" href="kontakt.html" data-home-control="hero.contact" data-i18n="button.contact">Kontakt</a>
           </div>
         </div>
         <figure class="hero-card" id="home-hero-media">
@@ -83,7 +83,22 @@
         </figure>
       </div>
     </section>
-    <section class="section" data-site-section="home.services"><div class="container"><h2 data-i18n="home.servicesTitle">Usługi</h2><div id="home-services" class="card-grid"></div></div></section>
+    <section class="section" data-site-section="home.about">
+      <div class="container about-grid">
+        <div class="about-heading">
+          <h2 data-i18n="home.aboutTitle">O nas</h2>
+          <p class="section-intro" data-i18n="home.aboutSummary">Poznaj naszą firmę.</p>
+        </div>
+        <div class="about-description" data-i18n="home.aboutDescription">Tutaj możesz opisać swoją firmę.</div>
+      </div>
+    </section>
+    <section class="section" data-site-section="home.services">
+      <div class="container">
+        <h2 data-i18n="home.servicesTitle">Usługi</h2>
+        <div id="home-services" class="card-grid"></div>
+        <div class="home-services-action"><a class="button primary" href="uslugi.html" data-home-control="services.all" data-i18n="button.allServices">Wszystkie usługi</a></div>
+      </div>
+    </section>
     <section class="section alt" data-site-section="home.featuredProjects"><div class="container"><h2 data-i18n="home.featuredProjectsTitle">Wybrane projekty</h2><p class="section-intro" data-i18n="home.featuredProjectsIntro">Każdy projekt pokazuje zakres prac wykonanych przez naszą firmę, bez przypisywania sobie pełnej realizacji inwestycji.</p><div id="featured-projects" class="project-grid"></div></div></section>
     <section class="section" data-site-section="home.contact"><div class="container contact-preview"><div><h2 data-i18n="home.contactTitle">Kontakt</h2><div id="home-contact"></div></div><div id="home-map" class="map-box"></div></div></section>
   </main>
@@ -93,17 +108,17 @@
         <strong data-i18n="brand.name">Firma Budowlana</strong>
         <p data-i18n="footer.note">Portfolio wybranych projektów i zakresu prac.</p>
         <div class="footer-social" aria-label="Social media">
-          <a href="#" data-social="facebook" aria-label="Facebook">FB</a>
-          <a href="#" data-social="linkedin" aria-label="LinkedIn">IN</a>
-          <a href="#" data-social="instagram" aria-label="Instagram">IG</a>
+          <a href="#" data-social="facebook" data-home-control="footer.social.facebook" aria-label="Facebook">FB</a>
+          <a href="#" data-social="linkedin" data-home-control="footer.social.linkedin" aria-label="LinkedIn">IN</a>
+          <a href="#" data-social="instagram" data-home-control="footer.social.instagram" aria-label="Instagram">IG</a>
         </div>
       </div>
       <nav class="footer-nav" aria-label="Nawigacja w stopce">
         <h2 class="footer-title" data-i18n="footer.navigation">Nawigacja</h2>
-        <a href="index.html" data-i18n="nav.home">Strona główna</a>
-        <a href="realizacje.html" data-i18n="nav.projects">Portfolio</a>
-        <a href="uslugi.html" data-i18n="nav.services">Usługi</a>
-        <a href="kontakt.html" data-i18n="nav.contact">Kontakt</a>
+        <a href="index.html" data-home-control="footer.home" data-i18n="nav.home">Strona główna</a>
+        <a href="realizacje.html" data-home-control="footer.projects" data-i18n="nav.projects">Portfolio</a>
+        <a href="uslugi.html" data-home-control="footer.services" data-i18n="nav.services">Usługi</a>
+        <a href="kontakt.html" data-home-control="footer.contact" data-i18n="nav.contact">Kontakt</a>
       </nav>
       <div class="footer-contact">
         <h2 class="footer-title" data-i18n="footer.contact">Kontakt</h2>

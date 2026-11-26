@@ -1,9 +1,9 @@
-Site.loadProjectsIndex = async function () {
+Site.loadProjectsIndex = async function (includeHidden = false) {
   try {
     const index = await Site.getJSON("data/projects-index.json");
 
     return index
-      .filter(project => project.visible !== false)
+      .filter(project => includeHidden || project.visible !== false)
       .sort((a, b) => (a.order || 0) - (b.order || 0));
   } catch (error) {
     console.warn(error);
@@ -39,8 +39,10 @@ Site.applyProjectGridMode = function (container, count) {
   }
 };
 
-Site.getProjectCardStyle = function () {
-  const configuredStyle = Site.siteConfig?.projectCardStyle;
+Site.getProjectCardStyle = function (key = "projectCardStyle") {
+  const resolvedKey = key === "carouselCardStyle" && Site.siteConfig?.carouselCardStyle === undefined
+    ? "projectCardStyle" : key;
+  const configuredStyle = Site.siteConfig?.[resolvedKey];
 
   if (configuredStyle === undefined || configuredStyle === "card") {
     return "card";
@@ -50,13 +52,21 @@ Site.getProjectCardStyle = function () {
     return "image-overlay";
   }
 
-  console.warn("Invalid projectCardStyle; using card.");
+  console.warn(`Invalid ${resolvedKey}; using card.`);
   return "card";
 };
 
-Site.projectCard = function (project, meta = {}, displayMode = Site.getProjectCardStyle()) {
+Site.projectCard = function (project, meta = {}, displayMode = Site.getProjectCardStyle(), globalFields) {
   const card = project.card || {};
-  const hiddenFields = Array.isArray(card.hiddenFields) ? card.hiddenFields : [];
+  const imageOnly = displayMode === "image-overlay";
+  const cardHiddenFields = Array.isArray(card.hiddenFields) ? card.hiddenFields : [];
+  if (imageOnly && card.imageHiddenFields !== undefined && !Array.isArray(card.imageHiddenFields)) {
+    console.warn("Invalid imageHiddenFields; using card visibility.");
+  }
+  const projectHiddenFields = imageOnly && Array.isArray(card.imageHiddenFields)
+    ? card.imageHiddenFields : cardHiddenFields;
+  const configuredFields = Site.siteConfig?.[imageOnly ? "globalImageHiddenFields" : "globalCardHiddenFields"];
+  const hiddenFields = globalFields ?? (Array.isArray(configuredFields) ? configuredFields : projectHiddenFields);
   const isCardFieldVisible = field => !hiddenFields.includes(field);
   const coverPath = `projects/${project.id}/${project.cover || "cover.webp"}`;
   const projectUrl = `realizacja.html?id=${encodeURIComponent(project.id)}`;
@@ -81,7 +91,6 @@ Site.projectCard = function (project, meta = {}, displayMode = Site.getProjectCa
   const typeLabel = isCardFieldVisible("type") && project.type
     ? `<span class="project-badge">${Site.escapeHTML(Site.t(`project.type.${project.type}`))}</span>`
     : "";
-  const imageOnly = displayMode === "image-overlay";
   const cardClass = imageOnly
     ? "project-card project-card--image-overlay"
     : "project-card";
@@ -141,7 +150,7 @@ Site.projectCard = function (project, meta = {}, displayMode = Site.getProjectCa
         >
       </div>
 
-      ${cardContent ? `<div class="project-card-content">${cardContent}</div>` : ""}
+      ${cardContent ? `<div class="project-card-content"${imageOnly ? ' tabindex="0"' : ""}>${cardContent}</div>` : ""}
     </article>
   `;
 };
@@ -231,12 +240,20 @@ Site.attachProjectCarousel = function (container) {
 };
 
 Site.renderProjectsLists = async function () {
-  const index = await Site.loadProjectsIndex();
-  const projects = [];
+  const config = Site.siteConfig || {};
+  for (const key of ["globalCardHiddenFields", "globalImageHiddenFields"]) {
+    if (config[key] !== undefined && !Array.isArray(config[key])) {
+      console.warn(`Invalid ${key}; using legacy project visibility.`);
+    }
+  }
+  const needsLegacy = !Array.isArray(config.globalCardHiddenFields)
+    || !Array.isArray(config.globalImageHiddenFields);
+  const index = await Site.loadProjectsIndex(needsLegacy);
+  const allProjects = [];
 
   for (const item of index) {
     try {
-      projects.push({
+      allProjects.push({
         meta: item,
         data: await Site.loadProject(item.id)
       });
@@ -244,15 +261,42 @@ Site.renderProjectsLists = async function () {
       console.warn(error);
     }
   }
+  const legacyCard = new Set();
+  const legacyImage = new Set();
+  const hiddenControls = config.contentVisibility?.homeHiddenControls;
+  const oldControls = new Set(Array.isArray(hiddenControls) ? hiddenControls : []);
+  if (needsLegacy) {
+    for (const project of allProjects) {
+      const card = project.data.card || {};
+      const cardFields = Array.isArray(card.hiddenFields) ? card.hiddenFields : [];
+      const imageFields = Array.isArray(card.imageHiddenFields) ? card.imageHiddenFields : cardFields;
+      cardFields.forEach(field => legacyCard.add(field));
+      imageFields.forEach(field => legacyImage.add(field));
+      if (oldControls.has(`projects.card.${project.meta.id}`)) {
+        legacyCard.add("viewProject");
+        legacyImage.add("viewProject");
+      }
+    }
+    if (oldControls.has("projects.card")) {
+      legacyCard.add("viewProject");
+      legacyImage.add("viewProject");
+    }
+  }
+  const cardFields = Array.isArray(config.globalCardHiddenFields)
+    ? config.globalCardHiddenFields : [...legacyCard];
+  const imageFields = Array.isArray(config.globalImageHiddenFields)
+    ? config.globalImageHiddenFields : [...legacyImage];
+  const projects = allProjects.filter(project => project.meta.visible !== false);
 
   const list = document.getElementById("projects-list");
-  const displayMode = Site.getProjectCardStyle();
 
   if (list) {
+    const displayMode = Site.getProjectCardStyle();
     Site.applyProjectGridMode(list, projects.length);
 
     list.innerHTML = projects.length
-      ? projects.map(project => Site.projectCard(project.data, project.meta, displayMode)).join("")
+      ? projects.map(project => Site.projectCard(project.data, project.meta, displayMode,
+        displayMode === "image-overlay" ? imageFields : cardFields)).join("")
       : `
         <div class="empty-state">
           <h2>${Site.escapeHTML(Site.t("projects.emptyTitle"))}</h2>
@@ -266,6 +310,12 @@ Site.renderProjectsLists = async function () {
   const featured = document.getElementById("featured-projects");
 
   if (featured) {
+    const displayMode = Site.getProjectCardStyle("carouselCardStyle");
+    const allProjectsLink = Site.isTextVisible("project.allProjects")
+      ? `<a class="button primary project-carousel-all-link" href="realizacje.html" data-home-control="projects.all">
+          ${Site.escapeHTML(Site.t("project.allProjects"))}
+        </a>`
+      : "";
     const highlighted = projects
       .filter(project => project.meta.featured)
       .sort((a, b) => (a.meta.featuredOrder || 0) - (b.meta.featuredOrder || 0));
@@ -274,6 +324,34 @@ Site.renderProjectsLists = async function () {
     const sectionTitle = featured.closest(".section")?.querySelector("h2");
     if (sectionTitle && projects.length && !highlighted.length) {
       sectionTitle.textContent = Site.t("home.allProjectsTitle");
+    }
+
+    const layout = Site.siteConfig?.homeProjectsLayout === undefined
+      ? "carousel" : Site.siteConfig.homeProjectsLayout;
+    if (!["carousel", "grid"].includes(layout)) {
+      console.warn("Invalid homeProjectsLayout; using carousel.");
+    }
+    if (layout === "grid" && items.length) {
+      const limit = Site.siteConfig?.homeProjectsLimit === undefined
+        ? 0 : Site.siteConfig.homeProjectsLimit;
+      const validLimit = Number.isInteger(limit) && limit >= 0 && limit <= 2147483647;
+      if (!validLimit) {
+        console.warn("Invalid homeProjectsLimit; showing all projects.");
+      }
+      const visibleItems = validLimit && limit > 0 ? items.slice(0, limit) : items;
+      featured.className = "home-project-tiles";
+      featured.innerHTML = `
+        <div class="project-grid home-project-grid">
+          ${visibleItems.map(project => Site.projectCard(project.data, project.meta, displayMode,
+            displayMode === "image-overlay" ? imageFields : cardFields)).join("")}
+        </div>
+        ${allProjectsLink}
+      `;
+      featured.removeAttribute("role");
+      featured.removeAttribute("aria-label");
+      featured.removeAttribute("aria-roledescription");
+      Site.attachProjectCoverFallbacks(featured);
+      return;
     }
 
     featured.innerHTML = items.length
@@ -287,7 +365,8 @@ Site.renderProjectsLists = async function () {
                   .replace("{index}", String(index + 1))
                   .replace("{total}", String(items.length)))}"
                 aria-hidden="${index !== 0}" ${index ? "inert" : ""}>
-                ${Site.projectCard(project.data, project.meta, displayMode)}
+                ${Site.projectCard(project.data, project.meta, displayMode,
+                  displayMode === "image-overlay" ? imageFields : cardFields)}
               </div>
             `).join("")}
           </div>
@@ -295,19 +374,19 @@ Site.renderProjectsLists = async function () {
             items.length > 1
               ? `
                 <div class="project-carousel-controls">
-                  <button class="button secondary project-carousel-arrow" type="button" data-carousel-prev
+                  <button class="button secondary project-carousel-arrow" type="button" data-carousel-prev data-home-control="carousel.previous"
                     aria-label="${Site.escapeHTML(Site.t("carousel.previous"))}">&larr;</button>
                   <div class="project-carousel-indicators" role="group"
                     aria-label="${Site.escapeHTML(Site.t("carousel.indicators"))}">
-                    ${items.map((_, index) => `
+                    ${items.map((project, index) => `
                       <button class="project-carousel-indicator" type="button"
-                        data-carousel-slide aria-current="${index === 0}"
+                        data-carousel-slide data-home-control="carousel.indicator carousel.indicator.${Site.escapeHTML(project.meta.id)}" aria-current="${index === 0}"
                         aria-label="${Site.escapeHTML(Site.t("carousel.showSlide")
                           .replace("{index}", String(index + 1))
                           .replace("{total}", String(items.length)))}"></button>
                     `).join("")}
                   </div>
-                  <button class="button secondary project-carousel-arrow" type="button" data-carousel-next
+                  <button class="button secondary project-carousel-arrow" type="button" data-carousel-next data-home-control="carousel.next"
                     aria-label="${Site.escapeHTML(Site.t("carousel.next"))}">&rarr;</button>
                 </div>
               </div>
@@ -315,15 +394,13 @@ Site.renderProjectsLists = async function () {
               : ""
           }
         </div>
-        <a class="button primary project-carousel-all-link" href="realizacje.html">
-          ${Site.escapeHTML(Site.t("project.allProjects"))}
-        </a>
+        ${allProjectsLink}
       `
       : `
         <div class="empty-state">
           <h2>${Site.escapeHTML(Site.t("projects.featuredEmptyTitle"))}</h2>
           <p>${Site.escapeHTML(Site.t("projects.featuredEmptyBody"))}</p>
-          <a class="button primary" href="realizacje.html">${Site.escapeHTML(Site.t("project.allProjects"))}</a>
+          ${allProjectsLink}
         </div>
       `;
     featured.className = items.length

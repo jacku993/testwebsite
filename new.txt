@@ -1,0 +1,1 @@
+dodac identyfikatory do strony, zeby strona mozliwie jako pierwsza w wynikach wyszukiwania sie pokazywala, pytanie tylko jak to powinno byc zrobione?

@@ -1,0 +1,80 @@
+{
+  "id": "cvxv",
+  "title": {
+    "pl": "cvxv",
+    "en": ""
+  },
+  "summary": {
+    "pl": "vzxc",
+    "en": ""
+  },
+  "location": "zxczx",
+  "year": "dfsdf",
+  "status": "completed",
+  "type": "multi-family-building",
+  "role": {
+    "pl": "ZXZX",
+    "en": ""
+  },
+  "detailHiddenFields": [],
+  "scopeOfWork": [
+    {
+      "pl": "zxZXczx",
+      "en": ""
+    },
+    {
+      "pl": "ZXzX",
+      "en": ""
+    }
+  ],
+  "clientDisclosure": {
+    "showClientName": false,
+    "clientName": {
+      "pl": "",
+      "en": ""
+    }
+  },
+  "services": [
+    "masonry-works"
+  ],
+  "tags": [],
+  "card": {
+    "title": {
+      "pl": "xczxc",
+      "en": ""
+    },
+    "summary": {
+      "pl": "zxczxc",
+      "en": ""
+    },
+    "role": {
+      "pl": "zxczxc",
+      "en": ""
+    },
+    "scopeOfWork": [
+      {
+        "pl": "xcvvsv",
+        "en": ""
+      }
+    ],
+    "hiddenFields": [],
+    "imageHiddenFields": []
+  },
+  "languages": [
+    "pl"
+  ],
+  "description": {
+    "pl": "description.pl.md"
+  },
+  "cover": "cover.webp",
+  "galleries": [
+    {
+      "id": "cvxv",
+      "title": {
+        "pl": "asdasd",
+        "en": ""
+      },
+      "path": "galleries/cvxv/gallery.json"
+    }
+  ]
+}

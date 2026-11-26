@@ -262,6 +262,14 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.project-grid.home-project-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.home-project-tiles > .project-carousel-all-link {
+  margin-top: 1.5em;
+}
+
 .project-card-top {
   display: grid;
   gap: 0.35em;
@@ -458,7 +466,7 @@
   inset: auto 0 0;
   z-index: 1;
   max-height: 100%;
-  overflow: hidden;
+  overflow-y: auto;
   background: linear-gradient(
     transparent,
     color-mix(in srgb, var(--color-bg) 96%, transparent) 3em
@@ -537,6 +545,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .project-grid.home-project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .gallery-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -586,6 +598,7 @@
 
 @media (max-width: 620px) {
   .card-grid, .project-grid, .gallery-grid { grid-template-columns: 1fr; }
+  .project-grid.home-project-grid { grid-template-columns: 1fr; }
   .lightbox-stage { grid-template-columns: 1fr; }
   .lightbox-prev, .lightbox-next { width: 100%; }
   .project-cover img {

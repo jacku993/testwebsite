@@ -39,10 +39,7 @@ Site.applyFavicon = function(path) {
   link.href = path;
 };
 
-Site.applyBackgroundImage = function(path) {
-  const property = '--site-background-image';
-  document.documentElement.style.removeProperty(property);
-
+Site.resolveBackgroundImage = function(path) {
   if (typeof path !== 'string' || !path.trim()) {
     return;
   }
@@ -69,7 +66,37 @@ Site.applyBackgroundImage = function(path) {
     return;
   }
 
-  document.documentElement.style.setProperty(property, `url("${imageUrl.href}")`);
+  return `url("${imageUrl.href}")`;
+};
+
+Site.applyBackgroundImage = function(path) {
+  const property = '--site-background-image';
+  document.documentElement.style.removeProperty(property);
+  const image = Site.resolveBackgroundImage(path);
+  if (image) document.documentElement.style.setProperty(property, image);
+};
+
+Site.applyHomeSectionBackgrounds = function(backgrounds) {
+  const config = backgrounds && typeof backgrounds === 'object' && !Array.isArray(backgrounds)
+    ? backgrounds : {};
+  document.querySelectorAll('body[data-page="home"] main > section[data-site-section^="home."]')
+    .forEach(section => {
+      const property = '--section-background-image';
+      section.style.removeProperty(property);
+      const path = config[section.dataset.siteSection];
+      if (path === undefined || path === '') return;
+      if (
+        typeof path !== 'string' || path !== path.trim()
+        || /[\\:?#%"'\x00-\x1f]/.test(path)
+        || path.split('/').some(part => !part || part === '.' || part === '..')
+        || !/\.(jpe?g|png|webp)$/i.test(path)
+      ) {
+        console.warn('Invalid home section background image path');
+        return;
+      }
+      const image = Site.resolveBackgroundImage(path);
+      if (image) section.style.setProperty(property, image);
+    });
 };
 
 Site.cycleTheme = function() {

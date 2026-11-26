@@ -51,7 +51,7 @@
       "pl": "Roboty murowe i prace powiązane w ramach ustalonego zakresu.",
       "en": "Masonry and related works within the agreed scope."
     },
-    "featured": false,
+    "featured": true,
     "order": 40,
     "hiddenFields": []
   }

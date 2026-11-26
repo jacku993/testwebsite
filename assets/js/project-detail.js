@@ -110,8 +110,11 @@ Site.renderProjectNav = async function (currentId) {
 
   const index = await Site.loadProjectsIndex();
   const position = index.findIndex(project => project.id === currentId);
+  const allProjects = Site.isTextVisible("project.allProjects")
+    ? `<a class="button primary" href="realizacje.html">${Site.escapeHTML(Site.t("project.allProjects"))}</a>`
+    : "";
   if (position === -1) {
-    nav.innerHTML = `<a class="button primary" href="realizacje.html">${Site.escapeHTML(Site.t("project.allProjects"))}</a>`;
+    nav.innerHTML = allProjects;
     return;
   }
 
@@ -119,7 +122,7 @@ Site.renderProjectNav = async function (currentId) {
   const next = index[position + 1];
   nav.innerHTML = `
     ${previous ? `<a class="button secondary" href="realizacja.html?id=${encodeURIComponent(previous.id)}">${Site.escapeHTML(Site.t("project.previous"))}</a>` : '<span aria-hidden="true"></span>'}
-    <a class="button primary" href="realizacje.html">${Site.escapeHTML(Site.t("project.allProjects"))}</a>
+    ${allProjects}
     ${next ? `<a class="button secondary" href="realizacja.html?id=${encodeURIComponent(next.id)}">${Site.escapeHTML(Site.t("project.next"))}</a>` : '<span aria-hidden="true"></span>'}
   `;
 };

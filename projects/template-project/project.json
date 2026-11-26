@@ -33,8 +33,10 @@
   ],
   "clientDisclosure": {
     "showClientName": false,
-    "clientName": "",
-    "clientWebsite": "",
+    "clientName": {
+      "pl": "",
+      "en": ""
+    },
     "clientType": {
       "pl": "Developer mieszkaniowy",
       "en": "Residential developer"
@@ -45,9 +47,9 @@
     "en": "description.en.md"
   },
   "services": [
+    "masonry-works",
     "multi-family-buildings",
-    "reinforced-concrete-works",
-    "masonry-works"
+    "reinforced-concrete-works"
   ],
   "tags": [
     "budynek-wielorodzinny",
@@ -58,10 +60,50 @@
     {
       "id": "main",
       "title": {
-        "pl": "Etap budowy",
-        "en": "Construction stage"
+        "pl": "Galeria",
+        "en": "Gallery"
       },
       "path": "galleries/main/gallery.json"
     }
+  ],
+  "detailHiddenFields": [],
+  "card": {
+    "title": {
+      "pl": "Nazwa projektu",
+      "en": "Project name"
+    },
+    "summary": {
+      "pl": "Krótki neutralny opis projektu.",
+      "en": "Short neutral project summary."
+    },
+    "role": {
+      "pl": "Wykonawca wybranego zakresu prac budowlanych",
+      "en": "Contractor for a selected scope of construction works"
+    },
+    "scopeOfWork": [
+      {
+        "pl": "Prace konstrukcyjne w ustalonym zakresie",
+        "en": "Structural works within the agreed scope"
+      },
+      {
+        "pl": "Roboty murarskie",
+        "en": "Masonry works"
+      },
+      {
+        "pl": "Wsparcie realizacji wybranych etapów budowy",
+        "en": "Support for selected construction stages"
+      }
+    ],
+    "hiddenFields": [],
+    "imageHiddenFields": [
+      "type",
+      "summary",
+      "role",
+      "scope"
+    ]
+  },
+  "languages": [
+    "pl",
+    "en"
   ]
 }

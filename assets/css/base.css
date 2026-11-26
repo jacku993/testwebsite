@@ -52,6 +52,14 @@ textarea {
   background: var(--color-section-alt);
 }
 
+body[data-page="home"] main > section[data-site-section^="home."] {
+  background-color: var(--color-bg);
+  background-image: var(--section-background-image, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
 .section-intro {
   max-width: 760px;
   color: var(--color-muted);

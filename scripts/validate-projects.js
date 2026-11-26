@@ -22,6 +22,92 @@ function readJson(filePath) {
 }
 
 const siteConfig = readJson(path.join(root, "data", "site-config.json")) || {};
+const configFile = path.join(root, "data", "site-config.json");
+if (siteConfig.homeAboutAlignment !== undefined) {
+  if (!isObject(siteConfig.homeAboutAlignment)) {
+    report(configFile, '"homeAboutAlignment" must be an object');
+  } else {
+    for (const block of ["heading", "description"]) {
+      const settings = siteConfig.homeAboutAlignment[block];
+      if (settings === undefined) continue;
+      if (!isObject(settings)) {
+        report(configFile, `"homeAboutAlignment.${block}" must be an object`);
+        continue;
+      }
+      for (const [axis, allowed] of [
+        ["horizontal", ["left", "center", "right"]],
+        ["vertical", ["top", "center", "bottom"]]
+      ]) {
+        if (settings[axis] !== undefined && !allowed.includes(settings[axis])) {
+          report(configFile, `invalid homeAboutAlignment.${block}.${axis}`);
+        }
+      }
+    }
+  }
+}
+const cardFields = ["type", "title", "location", "year", "summary", "role", "scope", "viewProject"];
+for (const key of ["globalCardHiddenFields", "globalImageHiddenFields"]) {
+  if (siteConfig[key] !== undefined
+      && (!Array.isArray(siteConfig[key]) || siteConfig[key].some(field => !cardFields.includes(field)))) {
+    report(configFile, `"${key}" must contain valid field names`);
+  }
+}
+if (siteConfig.contentVisibility?.homeHiddenControls !== undefined
+    && (!Array.isArray(siteConfig.contentVisibility.homeHiddenControls)
+      || siteConfig.contentVisibility.homeHiddenControls.some(value => typeof value !== "string" || !value))) {
+  report(configFile, '"contentVisibility.homeHiddenControls" must be an array of non-empty strings');
+}
+const homeSectionKeys = new Set([
+  "home.hero", "home.about", "home.services", "home.featuredProjects", "home.contact"
+]);
+if (siteConfig.homeSectionBackgrounds !== undefined) {
+  if (!isObject(siteConfig.homeSectionBackgrounds)) {
+    report(configFile, '"homeSectionBackgrounds" must be an object');
+  } else {
+    for (const [section, image] of Object.entries(siteConfig.homeSectionBackgrounds)) {
+      if (!homeSectionKeys.has(section)) {
+        report(configFile, `unknown home section: ${section}`);
+      }
+      if (image === "") continue;
+      if (
+        typeof image !== "string" || image !== image.trim()
+        || /[\\:?#%"'\x00-\x1f]/.test(image)
+        || image.split("/").some(part => !part || part === "." || part === "..")
+        || !/\.(jpe?g|png|webp)$/i.test(image)
+      ) {
+        report(configFile, `invalid image path for ${section}`);
+        continue;
+      }
+      const resolved = resolveInside(root, image, configFile, `homeSectionBackgrounds.${section}`);
+      if (resolved && (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile())) {
+        report(configFile, `section background file does not exist: ${image}`);
+      }
+    }
+  }
+}
+if (siteConfig.homeProjectsLayout !== undefined
+    && !["carousel", "grid"].includes(siteConfig.homeProjectsLayout)) {
+  report(path.join(root, "data", "site-config.json"), '"homeProjectsLayout" must be "carousel" or "grid"');
+}
+if (siteConfig.homeProjectsLimit !== undefined
+    && (!Number.isInteger(siteConfig.homeProjectsLimit)
+      || siteConfig.homeProjectsLimit < 0 || siteConfig.homeProjectsLimit > 2147483647)) {
+  report(path.join(root, "data", "site-config.json"), '"homeProjectsLimit" must be an integer from 0 to 2147483647');
+}
+for (const key of ["projectCardStyle", "carouselCardStyle"]) {
+  if (siteConfig[key] !== undefined && !["card", "image-overlay"].includes(siteConfig[key])) {
+    report(path.join(root, "data", "site-config.json"), `"${key}" must be "card" or "image-overlay"`);
+  }
+}
+if (siteConfig.homeServicesLimit !== undefined
+    && (!Number.isInteger(siteConfig.homeServicesLimit)
+      || siteConfig.homeServicesLimit < 0 || siteConfig.homeServicesLimit > 2147483647)) {
+  report(path.join(root, "data", "site-config.json"), '"homeServicesLimit" must be an integer from 0 to 2147483647');
+}
+if (siteConfig.homeServicesSelection !== undefined
+    && !["featured", "all"].includes(siteConfig.homeServicesSelection)) {
+  report(path.join(root, "data", "site-config.json"), '"homeServicesSelection" must be "featured" or "all"');
+}
 if (
   siteConfig.languages !== undefined
   && (!Array.isArray(siteConfig.languages)
@@ -42,6 +128,16 @@ const locales = languages.map(language => language.code);
 if (locales.length === 0 || new Set(locales).size !== locales.length) {
   report(path.join(root, "data", "site-config.json"), '"languages" must contain unique language codes');
 }
+if (!locales.includes("pl")) {
+  report(path.join(root, "data", "site-config.json"), '"languages" must include Polish');
+}
+const disabledLanguages = siteConfig.disabledLanguages ?? [];
+if (!Array.isArray(disabledLanguages) || disabledLanguages.some(code => !locales.includes(code) || code === "pl")) {
+  report(path.join(root, "data", "site-config.json"), '"disabledLanguages" must contain configured non-Polish language codes');
+}
+const enabledLocales = locales.filter(locale =>
+  !Array.isArray(disabledLanguages) || !disabledLanguages.includes(locale)
+);
 if (siteConfig.defaultLanguage !== undefined && !locales.includes(siteConfig.defaultLanguage)) {
   report(path.join(root, "data", "site-config.json"), '"defaultLanguage" must name a configured language');
 }
@@ -49,13 +145,13 @@ if (siteConfig.defaultLanguage !== undefined && !locales.includes(siteConfig.def
 function pageLocales(page) {
   const configured = siteConfig.pageLanguages?.[page];
   if (!Array.isArray(configured)) {
-    return locales.filter(locale => locale === "pl" || locale === "en");
+    return enabledLocales.filter(locale => locale === "pl" || locale === "en");
   }
   const supported = configured.filter(locale => locales.includes(locale));
-  if (supported.length !== configured.length || supported.length === 0) {
+  if (supported.length !== configured.length || !supported.includes("pl")) {
     report(path.join(root, "data", "site-config.json"), `pageLanguages.${page} must contain configured language codes`);
   }
-  return supported;
+  return supported.filter(locale => enabledLocales.includes(locale));
 }
 
 function isObject(value) {
@@ -215,11 +311,19 @@ function validateProject(projectId, entry, serviceById, dictionaries) {
     report(projectFile, "expected a project object");
     return;
   }
+  if (isObject(project.card)) {
+    for (const key of ["hiddenFields", "imageHiddenFields"]) {
+      const fields = project.card[key];
+      if (fields !== undefined && (!Array.isArray(fields) || fields.some(field => !cardFields.includes(field)))) {
+        report(projectFile, `"card.${key}" must contain valid field names`);
+      }
+    }
+  }
   if (project.id !== projectId) {
     report(projectFile, `project id "${project.id}" does not match folder/index id "${projectId}"`);
   }
 
-  const projectLocales = project.languages === undefined
+  const configuredProjectLocales = project.languages === undefined
     ? locales.filter(locale => locale === "pl" || locale === "en")
     : Array.isArray(project.languages)
       ? project.languages.filter(locale => locales.includes(locale))
@@ -227,14 +331,15 @@ function validateProject(projectId, entry, serviceById, dictionaries) {
   if (
     project.languages !== undefined
     && (!Array.isArray(project.languages)
-      || projectLocales.length !== project.languages.length
-      || projectLocales.length === 0)
+      || configuredProjectLocales.length !== project.languages.length
+      || !configuredProjectLocales.includes("pl"))
   ) {
     report(projectFile, '"languages" must contain configured language codes');
   }
-  if (projectLocales.length === 0) {
+  if (!configuredProjectLocales.includes("pl")) {
     report(projectFile, '"languages" must contain configured language codes');
   }
+  const projectLocales = configuredProjectLocales.filter(locale => enabledLocales.includes(locale));
   validateLocalizedText(project.title, projectFile, "title", projectLocales);
   validateLocalizedText(project.summary, projectFile, "summary", projectLocales);
 

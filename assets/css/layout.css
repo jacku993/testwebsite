@@ -16,10 +16,48 @@
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-width: 0;
   font-weight: 800;
   text-decoration: none;
   font-size: 1.1em;
   white-space: nowrap;
+}
+
+.brand-logo {
+  display: block;
+  width: auto;
+  max-width: min(12rem, 35vw);
+  height: auto;
+  max-height: 3em;
+  object-fit: contain;
+}
+
+.brand span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 2em;
+  align-items: start;
+}
+
+.about-grid[data-vertical-alignment="enabled"] {
+  min-height: 24em;
+}
+
+.about-description, .about-grid .section-intro {
+  white-space: pre-line;
+}
+
+.home-services-action {
+  margin-top: 1.5em;
 }
 
 .site-nav {
@@ -269,7 +307,7 @@ body[data-page="contact"] .site-nav a[href="kontakt.html"] {
   .settings-toggle { margin-left: auto; }
   .mobile-menu.open { display: block; }
   .settings-panel { right: 1rem; }
-  .hero-grid, .contact-preview { grid-template-columns: 1fr; }
+  .hero-grid, .contact-preview, .about-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 620px) {

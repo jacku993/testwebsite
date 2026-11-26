@@ -35,10 +35,11 @@
     "fontSizeSwitcher": true
   },
   "backgroundImage": "",
-  "projectCardStyle": "image-overlay",
+  "projectCardStyle": "card",
   "contentVisibility": {
     "hiddenSections": [],
-    "hiddenTexts": []
+    "hiddenTexts": [],
+    "homeHiddenControls": []
   },
   "palette": {
     "light": {
@@ -70,5 +71,18 @@
     "facebook": "",
     "linkedin": "",
     "instagram": ""
-  }
+  },
+  "disabledLanguages": [
+    "en"
+  ],
+  "homeProjectsLayout": "grid",
+  "homeProjectsLimit": 0,
+  "homeServicesSelection": "all",
+  "homeServicesLimit": 0,
+  "carouselCardStyle": "image-overlay",
+  "brandDisplay": "both",
+  "homeSectionBackgrounds": {
+    "home.hero": "assets/images/section-backgrounds/home-hero.jpg"
+  },
+  "brandLogo": "assets/images/logo/logo.jpg"
 }

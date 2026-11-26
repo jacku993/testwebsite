@@ -56,7 +56,7 @@ Site.renderContactSummary = function(company) {
       )}
       ${Site.isTextVisible("button.contactPage")
         ? `<div class="contact-summary-actions">
-            <a class="button primary" href="kontakt.html">${Site.escapeHTML(Site.t("button.contactPage"))}</a>
+            <a class="button primary" href="kontakt.html" data-home-control="contact.details">${Site.escapeHTML(Site.t("button.contactPage"))}</a>
           </div>`
         : ""}
     </div>`;
@@ -91,12 +91,12 @@ Site.renderMap = function(company) {
   if (embedUrl) {
     return `
       <iframe loading="lazy" src="${Site.escapeHTML(embedUrl)}" title="${Site.escapeHTML(Site.t('contact.mapTitle'))}"></iframe>
-      ${externalUrl && Site.isTextVisible("button.openMap") ? `<div class="map-actions"><a class="button primary" href="${Site.escapeHTML(externalUrl)}" target="_blank" rel="noopener noreferrer">${Site.escapeHTML(Site.t('button.openMap'))}</a></div>` : ''}
+      ${externalUrl && Site.isTextVisible("button.openMap") ? `<div class="map-actions"><a class="button primary" href="${Site.escapeHTML(externalUrl)}" data-home-control="contact.map" target="_blank" rel="noopener noreferrer">${Site.escapeHTML(Site.t('button.openMap'))}</a></div>` : ''}
     `;
   }
 
   if (externalUrl && Site.isTextVisible("button.openMap")) {
-    return `<div class="gallery-placeholder"><a class="button primary" href="${Site.escapeHTML(externalUrl)}" target="_blank" rel="noopener noreferrer">${Site.escapeHTML(Site.t('button.openMap'))}</a></div>`;
+    return `<div class="gallery-placeholder"><a class="button primary" href="${Site.escapeHTML(externalUrl)}" data-home-control="contact.map" target="_blank" rel="noopener noreferrer">${Site.escapeHTML(Site.t('button.openMap'))}</a></div>`;
   }
 
   return Site.isTextVisible("contact.mapPlaceholder")
