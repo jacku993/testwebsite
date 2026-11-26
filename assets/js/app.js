@@ -1,17 +1,29 @@
 (async function init() {
-  Site.applyTheme();
-  Site.applyFontSize();
-  await Site.loadI18n();
-
-  if (typeof Site.renderHomeHero === "function") {
-    await Site.renderHomeHero();
-  }
-  
-  let siteConfig = { features: { settingsMenu: true, languageSwitcher: true, themeSwitcher: true, fontSizeSwitcher: true } };
+  let siteConfig = {
+    features: {
+      settingsMenu: true,
+      languageSwitcher: true,
+      themeSwitcher: true,
+      fontSizeSwitcher: true
+    }
+  };
   try {
     siteConfig = await Site.getJSON('data/site-config.json');
   } catch (error) {
     console.warn('site-config.json not loaded, using defaults', error);
+  }
+
+  Site.siteConfig = siteConfig;
+  Site.sitePalette = siteConfig.palette || {};
+  Site.applyTheme();
+  Site.applyBackgroundImage(siteConfig.backgroundImage);
+  Site.applyFavicon(siteConfig.favicon);
+  Site.applyFontSize();
+  Site.applySocialLinks(siteConfig.socialLinks);
+  await Site.loadI18n();
+
+  if (typeof Site.renderHomeHero === "function") {
+    await Site.renderHomeHero();
   }
 
   const features = siteConfig.features || {};
@@ -113,4 +125,5 @@
   await Site.loadContact();
   await Site.renderProjectsLists();
   await Site.renderProjectDetail();
+  Site.applyContentVisibility();
 })();

@@ -1,0 +1,70 @@
+{
+  "id": "ehe",
+  "title": {
+    "pl": "ehe",
+    "en": "hehe"
+  },
+  "summary": {
+    "pl": "heheh",
+    "en": "eheh"
+  },
+  "location": "eheh",
+  "year": "eheh",
+  "status": "completed",
+  "type": "multi-family-building",
+  "role": {
+    "pl": "eheh",
+    "en": "eheh"
+  },
+  "scopeOfWork": [
+    {
+      "pl": "eheh",
+      "en": "eheh"
+    }
+  ],
+  "clientDisclosure": {
+    "showClientName": true,
+    "clientName": {
+      "pl": "eheh",
+      "en": "eheh"
+    },
+    "clientWebsite": "ehehe"
+  },
+  "services": [],
+  "tags": [],
+  "card": {
+    "title": {
+      "pl": "heheh",
+      "en": "heheh"
+    },
+    "summary": {
+      "pl": "ehehe",
+      "en": "ehehe"
+    },
+    "role": {
+      "pl": "eheh",
+      "en": "eheh"
+    },
+    "scopeOfWork": [
+      {
+        "pl": "eheh",
+        "en": "heheh"
+      }
+    ]
+  },
+  "description": {
+    "pl": "description.pl.md",
+    "en": "description.en.md"
+  },
+  "cover": "cover.webp",
+  "galleries": [
+    {
+      "id": "ehe",
+      "title": {
+        "pl": "Nowa galeria",
+        "en": "New gallery"
+      },
+      "path": "galleries/ehe/gallery.json"
+    }
+  ]
+}

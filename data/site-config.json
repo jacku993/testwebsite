@@ -1,8 +1,74 @@
 {
+  "defaultLanguage": "pl",
+  "languages": [
+    {
+      "code": "pl",
+      "name": "Polski"
+    },
+    {
+      "code": "en",
+      "name": "English"
+    }
+  ],
+  "pageLanguages": {
+    "home": [
+      "pl",
+      "en"
+    ],
+    "services": [
+      "pl",
+      "en"
+    ],
+    "contact": [
+      "pl",
+      "en"
+    ],
+    "projects": [
+      "pl",
+      "en"
+    ]
+  },
   "features": {
     "settingsMenu": true,
     "languageSwitcher": true,
     "themeSwitcher": true,
     "fontSizeSwitcher": true
+  },
+  "backgroundImage": "",
+  "projectCardStyle": "image-overlay",
+  "contentVisibility": {
+    "hiddenSections": [],
+    "hiddenTexts": []
+  },
+  "palette": {
+    "light": {
+      "bg": "#ffffff",
+      "text": "#1f2937",
+      "muted": "#5f6b7a",
+      "card": "#f8fafc",
+      "card-strong": "#e5e7eb",
+      "section-alt": "#ffffff",
+      "border": "#d1d5db",
+      "chip": "#ffffff",
+      "accent": "#d6a75c"
+    },
+    "dark": {
+      "bg": "#111827",
+      "text": "#f9fafb",
+      "muted": "#cbd5e1",
+      "card": "#1f2937",
+      "card-strong": "#374151",
+      "section-alt": "#0f172a",
+      "border": "#374151",
+      "chip": "#111827",
+      "accent": "#e2b66f"
+    }
+  },
+  "favicon": "assets/favicon.png",
+  "carouselIntervalSeconds": 1,
+  "socialLinks": {
+    "facebook": "",
+    "linkedin": "",
+    "instagram": ""
   }
 }

@@ -1,0 +1,20 @@
+{
+  "id": "ehe",
+  "title": {
+    "pl": "Nowa galeria",
+    "en": "New gallery"
+  },
+  "description": {
+    "pl": "eheh",
+    "en": "eheh"
+  },
+  "images": [
+    {
+      "file": "01.webp",
+      "caption": {
+        "pl": "heheh",
+        "en": "eheheh"
+      }
+    }
+  ]
+}

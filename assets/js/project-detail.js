@@ -1,49 +1,125 @@
-Site.renderProjectDetail = async function() {
-  const root = document.getElementById('project-detail');
+Site.renderProjectDetail = async function () {
+  const root = document.getElementById("project-detail");
   if (!root) return;
+
   const params = new URLSearchParams(location.search);
   const id = params.get("id");
-  if (!id) { root.innerHTML = '<div class="empty-state"><h2>Nie podano identyfikatora projektu.</h2><a class="button primary" href="realizacje.html">Wróć do portfolio</a></div>'; return; }
+  if (!id) {
+    root.innerHTML = `
+      <div class="empty-state">
+        <h2>${Site.escapeHTML(Site.t("project.missingId"))}</h2>
+        <a class="button primary" href="realizacje.html">${Site.escapeHTML(Site.t("project.backToPortfolio"))}</a>
+      </div>
+    `;
+    return;
+  }
+
   let project;
-  try { project = await Site.loadProject(id); }
-  catch(error) { console.warn(error); root.innerHTML = '<div class="empty-state"><h2>Nie znaleziono projektu.</h2><a class="button primary" href="realizacje.html">Wróć do portfolio</a></div>'; return; }
+  try {
+    project = await Site.loadProject(id);
+  } catch (error) {
+    console.warn(error);
+    root.innerHTML = `
+      <div class="empty-state">
+        <h2>${Site.escapeHTML(Site.t("project.notFound"))}</h2>
+        <a class="button primary" href="realizacje.html">${Site.escapeHTML(Site.t("project.backToPortfolio"))}</a>
+      </div>
+    `;
+    return;
+  }
+
+  const hiddenFields = new Set(
+    Array.isArray(project.detailHiddenFields) ? project.detailHiddenFields : []
+  );
+  const isFieldVisible = field => !hiddenFields.has(field);
 
   let description = "";
-  const descFile = Site.pick(project.description);
-  if (descFile) {
-    try { description = Site.mdToHTML(await Site.getText(`projects/${id}/${descFile}`)); }
-    catch(error) { console.warn(error); }
+  const descriptionFile = Site.pick(project.description);
+  if (isFieldVisible("description") && descriptionFile) {
+    try {
+      description = Site.mdToHTML(await Site.getText(`projects/${id}/${descriptionFile}`));
+    } catch (error) {
+      console.warn(error);
+    }
   }
-  const scope = (project.scopeOfWork || []).map(item => `<li>${Site.escapeHTML(Site.pick(item))}</li>`).join("");
-  const services = (project.services || []).map(s => `<li>${Site.escapeHTML(Site.serviceTitleById[s] || s)}</li>`).join("");
+
+  const scope = (isFieldVisible("scope") ? project.scopeOfWork || [] : [])
+    .map(item => `<li>${Site.escapeHTML(Site.pick(item))}</li>`)
+    .join("");
+  const services = (isFieldVisible("services") ? project.services || [] : [])
+    .filter(service => !Site.hiddenServiceTitles?.has(service))
+    .map(service => `<li>${Site.escapeHTML(Site.serviceTitleById[service] || service)}</li>`)
+    .join("");
+  const type = isFieldVisible("type")
+    ? `<p class="eyebrow">${Site.escapeHTML(Site.t(`project.type.${project.type}`))}</p>`
+    : "";
+  const title = isFieldVisible("title")
+    ? `<h1>${Site.escapeHTML(Site.pick(project.title))}</h1>`
+    : "";
+  const summary = isFieldVisible("summary")
+    ? `<p class="lead">${Site.escapeHTML(Site.pick(project.summary))}</p>`
+    : "";
+  const meta = [
+    isFieldVisible("location") ? project.location : "",
+    isFieldVisible("year") ? project.year : ""
+  ].filter(Boolean).map(Site.escapeHTML).join(" | ");
+  const roleText = isFieldVisible("role") ? Site.pick(project.role) : "";
+  const role = roleText
+    ? `<h2>${Site.escapeHTML(Site.t("project.role"))}</h2><p>${Site.escapeHTML(roleText)}</p>`
+    : "";
+  const disclosure = project.clientDisclosure || {};
+  const clientName = disclosure.showClientName ? Site.pick(disclosure.clientName) : "";
+  const clientWebsite = disclosure.showClientName
+    ? Site.safeExternalUrl(disclosure.clientWebsite)
+    : "";
+  let clientAttribution = "";
+  if (clientName) {
+    const attribution = Site.t("project.clientAttribution");
+    const [beforeClient, afterClient = ""] = attribution.split("{client}");
+    const clientReference = clientWebsite
+      ? `<a href="${Site.escapeHTML(clientWebsite)}" target="_blank" rel="noopener noreferrer">${Site.escapeHTML(clientName)}</a>`
+      : Site.escapeHTML(clientName);
+    clientAttribution = `<p class="project-client-attribution">${Site.escapeHTML(beforeClient)}${clientReference}${Site.escapeHTML(afterClient)}</p>`;
+  }
 
   root.innerHTML = `
     <article class="detail-card">
-      <p class="eyebrow">${Site.escapeHTML(project.type || "")}</p>
-      <h1>${Site.escapeHTML(Site.pick(project.title))}</h1>
-      <p class="lead">${Site.escapeHTML(Site.pick(project.summary))}</p>
-      <p class="meta">${Site.escapeHTML(project.location || "")} ${project.year ? " | " + Site.escapeHTML(project.year) : ""}</p>
-      ${project.role ? `<h2>${Site.escapeHTML(Site.i18n.dict["project.role"] || "Rola naszej firmy")}</h2><p>${Site.escapeHTML(Site.pick(project.role))}</p>` : ""}
-      ${scope ? `<h2>${Site.escapeHTML(Site.i18n.dict['project.scope'] || 'Zakres prac wykonanych przez naszą firmę')}</h2><ul class="scope-list">${scope}</ul>` : ""}
-      ${services ? `<h2>${Site.escapeHTML(Site.i18n.dict['project.services'] || 'Powiązane usługi')}</h2><ul>${services}</ul>` : ''}
-      <div class="markdown-content">${description}</div>
+      ${type}
+      ${title}
+      ${summary}
+      ${meta ? `<p class="meta">${meta}</p>` : ""}
+      ${role}
+      ${scope ? `<h2>${Site.escapeHTML(Site.t("project.scope"))}</h2><ul class="scope-list">${scope}</ul>` : ""}
+      ${services ? `<h2>${Site.escapeHTML(Site.t("project.services"))}</h2><ul>${services}</ul>` : ""}
+      ${description ? `<div class="markdown-content">${description}</div>` : ""}
+      ${clientAttribution}
     </article>
     <div id="project-galleries"></div>
-    <nav id="project-nav" class="project-nav"></nav>
+    <nav id="project-nav" class="project-nav" aria-label="${Site.escapeHTML(Site.t("project.navigation"))}"></nav>
   `;
-  await Site.renderGalleries(project);
+
+  if (isFieldVisible("galleries")) {
+    await Site.renderGalleries(project);
+  }
   await Site.renderProjectNav(id);
 };
-Site.renderProjectNav = async function(currentId) {
-  const nav = document.getElementById('project-nav');
+
+Site.renderProjectNav = async function (currentId) {
+  const nav = document.getElementById("project-nav");
   if (!nav) return;
+
   const index = await Site.loadProjectsIndex();
-  const pos = index.findIndex(p => p.id === currentId);
-  const prev = index[pos - 1];
-  const next = index[pos + 1];
+  const position = index.findIndex(project => project.id === currentId);
+  if (position === -1) {
+    nav.innerHTML = `<a class="button primary" href="realizacje.html">${Site.escapeHTML(Site.t("project.allProjects"))}</a>`;
+    return;
+  }
+
+  const previous = index[position - 1];
+  const next = index[position + 1];
   nav.innerHTML = `
-    ${prev ? `<a class="button secondary" href="realizacja.html?id=${encodeURIComponent(prev.id)}">← Poprzednia</a>` : '<span></span>'}
-    <a class="button primary" href="realizacje.html">Wszystkie realizacje</a>
-    ${next ? `<a class="button secondary" href="realizacja.html?id=${encodeURIComponent(next.id)}">Następna →</a>` : '<span></span>'}
+    ${previous ? `<a class="button secondary" href="realizacja.html?id=${encodeURIComponent(previous.id)}">${Site.escapeHTML(Site.t("project.previous"))}</a>` : '<span aria-hidden="true"></span>'}
+    <a class="button primary" href="realizacje.html">${Site.escapeHTML(Site.t("project.allProjects"))}</a>
+    ${next ? `<a class="button secondary" href="realizacja.html?id=${encodeURIComponent(next.id)}">${Site.escapeHTML(Site.t("project.next"))}</a>` : '<span aria-hidden="true"></span>'}
   `;
 };

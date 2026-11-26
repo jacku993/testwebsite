@@ -1,0 +1,50 @@
+{
+  "id": "test",
+  "title": {
+    "pl": "test",
+    "en": "testu testu"
+  },
+  "summary": {
+    "pl": "opis\tjakis",
+    "en": "summary\tperhaps"
+  },
+  "location": "localization",
+  "year": "2029",
+  "status": "completed",
+  "type": "multi-family-building",
+  "role": {
+    "pl": "PL role",
+    "en": "EN role"
+  },
+  "scopeOfWork": [
+    {
+      "pl": "jakas praca",
+      "en": "some work"
+    }
+  ],
+  "clientDisclosure": {
+    "showClientName": false,
+    "clientName": {
+      "pl": "client name",
+      "en": "nazwa klienta"
+    },
+    "clientWebsite": "github.com"
+  },
+  "services": [],
+  "tags": [],
+  "description": {
+    "pl": "description.pl.md",
+    "en": "description.en.md"
+  },
+  "cover": "cover.webp",
+  "galleries": [
+    {
+      "id": "main",
+      "title": {
+        "pl": "Galeria",
+        "en": "Gallery"
+      },
+      "path": "galleries/main/gallery.json"
+    }
+  ]
+}

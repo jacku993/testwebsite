@@ -32,7 +32,9 @@
     }
   ],
   "clientDisclosure": {
-    "showClientName": false,
+    "showClientName": true,
+    "clientName": "Testowy klient",
+    "clientWebsite": "https://www.google.com",
     "clientType": {
       "pl": "Developer mieszkaniowy",
       "en": "Residential developer"

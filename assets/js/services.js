@@ -1,13 +1,30 @@
 Site.serviceTitleById = {};
+Site.hiddenServiceTitles = new Set();
 Site.loadServicesData = async function() {
   try {
     const services = await Site.getJSON('data/services.json');
-    Site.serviceTitleById = Object.fromEntries(services.map(s => [s.id, Site.pick(s.title)]));
+    Site.hiddenServiceTitles = new Set(
+      services
+        .filter(service => Array.isArray(service.hiddenFields) && service.hiddenFields.includes("title"))
+        .map(service => service.id)
+    );
+    Site.serviceTitleById = Object.fromEntries(
+      services
+        .filter(service => !Site.hiddenServiceTitles.has(service.id))
+        .map(service => [service.id, Site.pick(service.title)])
+    );
     return services.sort((a,b) => (a.order || 0) - (b.order || 0));
   } catch (error) { console.warn(error); return []; }
 };
 Site.serviceCard = function(service) {
-  return `<article class="card"><h3>${Site.escapeHTML(Site.pick(service.title))}</h3><p>${Site.escapeHTML(Site.pick(service.description))}</p></article>`;
+  const hiddenFields = Array.isArray(service.hiddenFields) ? service.hiddenFields : [];
+  const title = hiddenFields.includes("title")
+    ? ""
+    : `<h3>${Site.escapeHTML(Site.pick(service.title))}</h3>`;
+  const description = hiddenFields.includes("description")
+    ? ""
+    : `<p>${Site.escapeHTML(Site.pick(service.description))}</p>`;
+  return title || description ? `<article class="card">${title}${description}</article>` : "";
 };
 Site.renderServices = async function() {
   const services = await Site.loadServicesData();

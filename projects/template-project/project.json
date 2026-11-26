@@ -33,6 +33,8 @@
   ],
   "clientDisclosure": {
     "showClientName": false,
+    "clientName": "",
+    "clientWebsite": "",
     "clientType": {
       "pl": "Developer mieszkaniowy",
       "en": "Residential developer"
@@ -54,12 +56,12 @@
   ],
   "galleries": [
     {
-      "id": "construction",
+      "id": "main",
       "title": {
         "pl": "Etap budowy",
         "en": "Construction stage"
       },
-      "path": "galleries/construction/gallery.json"
+      "path": "galleries/main/gallery.json"
     }
   ]
 }

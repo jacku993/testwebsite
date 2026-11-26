@@ -1,0 +1,16 @@
+{
+  "id": "main",
+  "title": {
+    "pl": "Galeria",
+    "en": "Gallery"
+  },
+  "description": {
+    "pl": "Galeria zdjęć projektu.",
+    "en": "Project photo gallery."
+  },
+  "images": [
+    {
+      "file": "01.webp"
+    }
+  ]
+}

@@ -13,7 +13,12 @@ html {
 body {
   margin: 0;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: var(--color-bg);
+  background-color: var(--color-bg);
+  background-image: var(--site-background-image, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
   color: var(--color-text);
   font-size: calc(16px * var(--font-scale));
   line-height: 1.6;

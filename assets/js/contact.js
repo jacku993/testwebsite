@@ -1,49 +1,107 @@
-Site.t = function(key, fallback) {
-  return Site.i18n && Site.i18n.dict && Site.i18n.dict[key] ? Site.i18n.dict[key] : fallback;
+Site.renderContactField = function(company, field, labelKey, value, content = value) {
+  if (!Site.isTextVisible(`company.${field}`)) return "";
+  const label = Site.isTextVisible(labelKey)
+    ? `<strong>${Site.escapeHTML(Site.t(labelKey))}:</strong><br>`
+    : "";
+  return `<p>${label}${content}</p>`;
 };
 
 Site.renderContactFull = function(company) {
   return `
     <div class="detail-card">
-      <h2>${Site.escapeHTML(company.companyName || '')}</h2>
-      <p><strong>${Site.escapeHTML(Site.t('contact.address', 'Adres'))}:</strong><br>${Site.escapeHTML(company.address || '')}</p>
-      <p><strong>${Site.escapeHTML(Site.t('contact.phone', 'Telefon'))}:</strong><br><a href="tel:${Site.escapeHTML(company.phone || '')}">${Site.escapeHTML(company.phone || '')}</a></p>
-      <p><strong>${Site.escapeHTML(Site.t('contact.email', 'E-mail'))}:</strong><br><a href="mailto:${Site.escapeHTML(company.email || '')}">${Site.escapeHTML(company.email || '')}</a></p>
-      <p><strong>${Site.escapeHTML(Site.t('contact.officeHours', 'Godziny pracy'))}:</strong><br>${Site.escapeHTML(Site.pick(company.officeHours))}</p>
+      ${Site.isTextVisible("company.companyName")
+        ? `<h2>${Site.escapeHTML(company.companyName || "")}</h2>`
+        : ""}
+      ${Site.renderContactField(
+        company,
+        "address",
+        "contact.address",
+        Site.escapeHTML(company.address || "")
+      )}
+      ${Site.renderContactField(
+        company,
+        "phone",
+        "contact.phone",
+        `<a href="tel:${Site.escapeHTML(company.phone || "")}">${Site.escapeHTML(company.phone || "")}</a>`
+      )}
+      ${Site.renderContactField(
+        company,
+        "email",
+        "contact.email",
+        `<a href="mailto:${Site.escapeHTML(company.email || "")}">${Site.escapeHTML(company.email || "")}</a>`
+      )}
+      ${Site.renderContactField(
+        company,
+        "officeHours",
+        "contact.officeHours",
+        Site.escapeHTML(Site.pick(company.officeHours))
+      )}
     </div>`;
 };
 
 Site.renderContactSummary = function(company) {
   return `
     <div class="detail-card contact-summary">
-      <p><strong>${Site.escapeHTML(Site.t('contact.phone', 'Telefon'))}:</strong><br><a href="tel:${Site.escapeHTML(company.phone || '')}">${Site.escapeHTML(company.phone || '')}</a></p>
-      <p><strong>${Site.escapeHTML(Site.t('contact.email', 'E-mail'))}:</strong><br><a href="mailto:${Site.escapeHTML(company.email || '')}">${Site.escapeHTML(company.email || '')}</a></p>
-      <div class="contact-summary-actions">
-        <a class="button primary" href="kontakt.html">${Site.escapeHTML(Site.t('button.contactPage', 'Pełne dane kontaktowe'))}</a>
-      </div>
+      ${Site.renderContactField(
+        company,
+        "phone",
+        "contact.phone",
+        `<a href="tel:${Site.escapeHTML(company.phone || "")}">${Site.escapeHTML(company.phone || "")}</a>`
+      )}
+      ${Site.renderContactField(
+        company,
+        "email",
+        "contact.email",
+        `<a href="mailto:${Site.escapeHTML(company.email || "")}">${Site.escapeHTML(company.email || "")}</a>`
+      )}
+      ${Site.isTextVisible("button.contactPage")
+        ? `<div class="contact-summary-actions">
+            <a class="button primary" href="kontakt.html">${Site.escapeHTML(Site.t("button.contactPage"))}</a>
+          </div>`
+        : ""}
     </div>`;
 };
 
 Site.renderFooterContact = function(company) {
   return `
-    <p><strong>${Site.escapeHTML(Site.t('contact.phone', 'Telefon'))}:</strong><br><a href="tel:${Site.escapeHTML(company.phone || '')}">${Site.escapeHTML(company.phone || '')}</a></p>
-    <p><strong>${Site.escapeHTML(Site.t('contact.email', 'E-mail'))}:</strong><br><a href="mailto:${Site.escapeHTML(company.email || '')}">${Site.escapeHTML(company.email || '')}</a></p>`;
+    ${Site.renderContactField(
+      company,
+      "phone",
+      "contact.phone",
+      `<a href="tel:${Site.escapeHTML(company.phone || "")}">${Site.escapeHTML(company.phone || "")}</a>`
+    )}
+    ${Site.renderContactField(
+      company,
+      "email",
+      "contact.email",
+      `<a href="mailto:${Site.escapeHTML(company.email || "")}">${Site.escapeHTML(company.email || "")}</a>`
+    )}`;
 };
 
 Site.renderFooterHours = function(company) {
-  return `<p>${Site.escapeHTML(Site.pick(company.officeHours))}</p>`;
+  return Site.isTextVisible("company.officeHours")
+    ? `<p>${Site.escapeHTML(Site.pick(company.officeHours))}</p>`
+    : "";
 };
 
 Site.renderMap = function(company) {
-  if (company.mapEmbedUrl) {
-    return `<iframe loading="lazy" src="${Site.escapeHTML(company.mapEmbedUrl)}" title="${Site.escapeHTML(Site.t('contact.mapTitle', 'Mapa dojazdu'))}"></iframe>`;
+  const embedUrl = Site.safeExternalUrl(company.mapEmbedUrl);
+  const externalUrl = Site.safeExternalUrl(company.mapExternalUrl);
+
+  if (embedUrl) {
+    return `
+      <iframe loading="lazy" src="${Site.escapeHTML(embedUrl)}" title="${Site.escapeHTML(Site.t('contact.mapTitle'))}"></iframe>
+      ${externalUrl && Site.isTextVisible("button.openMap") ? `<div class="map-actions"><a class="button primary" href="${Site.escapeHTML(externalUrl)}" target="_blank" rel="noopener noreferrer">${Site.escapeHTML(Site.t('button.openMap'))}</a></div>` : ''}
+    `;
   }
 
-  if (company.mapExternalUrl) {
-    return `<div class="gallery-placeholder"><a class="button primary" href="${Site.escapeHTML(company.mapExternalUrl)}" target="_blank" rel="noopener">${Site.escapeHTML(Site.t('button.openMap', 'Otwórz mapę'))}</a></div>`;
+  if (externalUrl && Site.isTextVisible("button.openMap")) {
+    return `<div class="gallery-placeholder"><a class="button primary" href="${Site.escapeHTML(externalUrl)}" target="_blank" rel="noopener noreferrer">${Site.escapeHTML(Site.t('button.openMap'))}</a></div>`;
   }
 
-  return `<div class="gallery-placeholder">${Site.escapeHTML(Site.t('contact.mapPlaceholder', 'Miejsce na mapę'))}</div>`;
+  return Site.isTextVisible("contact.mapPlaceholder")
+    ? `<div class="gallery-placeholder">${Site.escapeHTML(Site.t('contact.mapPlaceholder'))}</div>`
+    : "";
 };
 
 Site.loadContact = async function() {
@@ -66,7 +124,11 @@ Site.loadContact = async function() {
   if (footerContact) footerContact.innerHTML = Site.renderFooterContact(company);
 
   const footerHours = document.getElementById('footer-hours');
-  if (footerHours) footerHours.innerHTML = Site.renderFooterHours(company);
+  if (footerHours) {
+    footerHours.innerHTML = Site.renderFooterHours(company);
+    footerHours.hidden = !Site.isTextVisible("company.officeHours")
+      || !Site.pick(company.officeHours);
+  }
 
   ['home-map', 'contact-map'].forEach(id => {
     const el = document.getElementById(id);

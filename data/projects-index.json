@@ -2,21 +2,35 @@
   {
     "id": "demo-residential-building",
     "visible": true,
-    "featured": true,
-    "featuredOrder": 1,
+    "featured": false,
+    "featuredOrder": 4,
     "order": 10
   },
-   {
+  {
     "id": "demo-residential-building1",
     "visible": true,
-    "featured": true,
-    "featuredOrder": 2,
+    "featured": false,
+    "featuredOrder": 3,
     "order": 20
-  }, 
+  },
   {
     "id": "template-project",
-    "visible": false,
+    "visible": true,
     "featured": false,
     "order": 999
+  },
+  {
+    "id": "test",
+    "visible": true,
+    "featured": false,
+    "order": 1009,
+    "featuredOrder": 3
+  },
+  {
+    "id": "ehe",
+    "visible": true,
+    "featured": false,
+    "order": 1019,
+    "featuredOrder": 4
   }
 ]

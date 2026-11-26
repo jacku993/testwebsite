@@ -33,6 +33,8 @@
   ],
   "clientDisclosure": {
     "showClientName": false,
+    "clientName": "",
+    "clientWebsite": "",
     "clientType": {
       "pl": "Developer mieszkaniowy",
       "en": "Residential developer"

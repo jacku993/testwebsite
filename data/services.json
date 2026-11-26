@@ -10,7 +10,8 @@
       "en": "Construction works delivered according to the agreed scope."
     },
     "featured": true,
-    "order": 10
+    "order": 10,
+    "hiddenFields": []
   },
   {
     "id": "multi-family-buildings",
@@ -23,7 +24,8 @@
       "en": "Participation in residential and multi-family building projects."
     },
     "featured": true,
-    "order": 20
+    "order": 20,
+    "hiddenFields": []
   },
   {
     "id": "reinforced-concrete-works",
@@ -36,7 +38,8 @@
       "en": "Construction of structural elements according to project documentation."
     },
     "featured": true,
-    "order": 30
+    "order": 30,
+    "hiddenFields": []
   },
   {
     "id": "masonry-works",
@@ -49,6 +52,7 @@
       "en": "Masonry and related works within the agreed scope."
     },
     "featured": false,
-    "order": 40
+    "order": 40,
+    "hiddenFields": []
   }
 ]
